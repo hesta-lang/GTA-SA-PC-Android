@@ -19,8 +19,10 @@
 
 ## Phase 2 — Engine source audit and port
 
-- [ ] Pin an upstream PC reconstruction revision and record its license.
-- [ ] Inventory Windows-only dependencies and executable hooks.
+- [x] Audit upstream GTA Reversed build model, CMake, dependencies, and standalone limitations.
+- [x] Record Windows-only link dependencies and PC executable-hook constraints.
+- [ ] Pin an upstream commit SHA and record its license before importing source.
+- [ ] Inventory individual source files as portable, adapter-required, Windows-only, or unknown.
 - [ ] Separate reusable game logic from PC process integration.
 - [ ] Port modules incrementally with compile and runtime tests.
 - [ ] Load user-supplied game data; never commit proprietary assets.
