@@ -1,0 +1,24 @@
+# CMake
+build/
+build-*/
+cmake-build-*/
+
+# Android / Gradle
+.gradle/
+local.properties
+**/build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Native outputs
+*.so
+*.a
+*.o
+*.obj
+
+# OS
+.DS_Store
+Thumbs.db
