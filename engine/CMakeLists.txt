@@ -10,7 +10,10 @@ if(NOT ANDROID_ABI STREQUAL "arm64-v8a")
     message(FATAL_ERROR "The first milestone supports arm64-v8a only. Requested: ${ANDROID_ABI}")
 endif()
 
-add_library(gtasa_port SHARED src/main.cpp)
+add_library(gtasa_port SHARED
+    src/main.cpp
+    src/platform/android_platform.cpp
+)
 target_include_directories(gtasa_port PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(gtasa_port PRIVATE cxx_std_17)
 target_compile_options(gtasa_port PRIVATE -Wall -Wextra -Wpedantic -Werror)
