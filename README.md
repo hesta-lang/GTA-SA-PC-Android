@@ -57,4 +57,4 @@ This repository contains original bootstrap code and project documentation only.
 
 ## Roadmap
 
-See [docs/roadmap.md](docs/roadmap.md) and [docs/architecture.md](docs/architecture.md).
+See [docs/roadmap.md](docs/roadmap.md), [docs/architecture.md](docs/architecture.md), and [docs/gta-reversed-android-audit.md](docs/gta-reversed-android-audit.md).
