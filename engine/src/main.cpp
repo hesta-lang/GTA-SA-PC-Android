@@ -26,3 +26,11 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
     );
     return JNI_VERSION_1_6;
 }
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_hesta_gtasa_MainActivity_nativeBootstrapStatus(JNIEnv* env, jclass) {
+    constexpr char kStatus[] =
+        "Native ARM64 library loaded (bootstrap 0.1.0). "
+        "The GTA San Andreas engine is not integrated yet.";
+    return env->NewStringUTF(kStatus);
+}
