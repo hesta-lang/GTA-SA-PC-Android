@@ -2,85 +2,104 @@
 
 ## Purpose
 
-Use the public SAPC project and its APK as a behavioral and technical reference for this independent PC-to-Android port. SAPC deliberately distributes the Android engine/wrapper without Rockstar game assets; users supply files from a legally obtained PC copy. This project follows the same BYOG model and must not commit proprietary game data.
+Use the SAPC 1.0.0 APK as the primary technical and behavioral reference for the Android host, native runtime boundary, graphics context, audio integration and external game-data loading. This project remains an independent implementation: SAPC's APK is not a library dependency and its proprietary/native implementation will not be copied.
 
-Reference project: https://github.com/gtasapc/gtasapc
-Reference release: SAPC 1.0.0 APK
-Reference repository license: MIT (verify notices for every reused component before copying code).
+Reference APK supplied for this project: `sapc-release-1.0.0.apk`.
+Reference repository: https://github.com/gtasapc/gtasapc
 
-## What is confirmed from SAPC's public documentation
+The APK intentionally does not bundle Rockstar's game data. Our APK must follow the same BYOG separation: package the Android application and our own engine code, while the user selects files from a legally obtained PC game copy.
 
-- The public repository describes the release as an APK-only wrapper; it does not publish the Android application source.
-- The APK expects users to supply the required PC game files.
-- The documented default game-data directory is `/storage/emulated/0/GTASA`; the path can be changed.
-- The documented setup sequence is install APK, create/copy the legal PC game data into the game directory, launch and grant storage permissions.
-- Publicly documented input modes include touch controls, gamepads and mouse, with input switching.
-- Publicly documented mod features include limited CLEO5 script support and built-in Modloader support for custom assets such as `.dff` and `.txd`, plus supported scripts.
-- SAPC advertises Android 8.0+ support.
+## Confirmed from the previous APK inspection
 
-These are documented capabilities, not proof that every PC mod or CLEO opcode works.
+The supplied SAPC 1.0.0 APK was previously inspected. Recorded findings:
 
-## APK-level observations already recorded
-
-The APK inspection recorded the following technical identifiers:
-
+- Native ABI: `arm64-v8a`.
 - Main native engine library: `libEngine.so`.
 - Audio library: `libOpenAL64.so`.
-- Android graphics/platform references include EGL and OpenGL ES 3.
-- Native library architecture observed: `arm64-v8a`.
-- Strings/reference paths include `gta3.img`, `main.scm`, `DATA`, `MODELS`, `models/txd`, `data/script/`, and `display-android.cfg`.
+- Graphics/platform references: EGL and OpenGL ES 3.
+- Recorded NDK build: r27d.
+- Recorded ELF minimum Android API: 26.
+- The APK does not include the original GTA game data.
+- Native string/path references include `gta3.img`, `main.scm`, `DATA`, `MODELS`, `models/txd`, `data/script/`, `.dff`, `.txd` and `display-android.cfg`.
 
-These strings indicate that the binary references these resources or paths; they do not by themselves establish the exact startup order, required-file list, or error handling. Re-check against the actual APK before implementing path-sensitive behavior.
+These are inspection findings, not a complete source-level description. In particular, strings do not prove the required-file manifest, archive mount order, exact initialization sequence, rendering pipeline, or the actual folder-picker implementation. The original APK bytes are not currently attached to this working session; repeat binary analysis when the file is available.
 
-## Investigation track A — touch controls
+## Consequences for our Android implementation
 
-The public README confirms touch input but does not specify the exact control layout or behavior. Record these from APK runtime observation and static analysis before implementation:
+The current bootstrap must evolve toward the same broad separation of responsibilities:
 
-- Every visible control and its in-game context (on foot, driving, menus, aiming, pause).
-- Screen anchor, normalized position, hitbox, size, opacity and visibility rules.
-- Analog stick range, dead zone, response curve and multitouch behavior.
-- Button press/release semantics, repeat behavior and simultaneous inputs.
-- Camera-look gesture and interaction with aiming.
+1. Android application/activity owns lifecycle, permissions, folder selection and UI.
+2. A native ARM64 engine library owns the game runtime and renderer.
+3. The renderer receives a valid Android EGL/OpenGL ES 3 context or surface through a clearly defined native boundary.
+4. Audio is an independent subsystem; OpenAL is a reference for the audio backend, not a binary dependency to copy blindly.
+5. Game data is external and accessed through a documented, validated virtual filesystem.
+6. Startup errors identify the missing file or failed subsystem instead of silently entering a blank screen.
+
+The SAPC binary does not establish that our implementation should use the same internal classes or ABI. Reproduce the required behavior through our own interfaces.
+
+## Graphics and visual investigation
+
+Use OpenGL ES 3 as the initial renderer capability baseline because it is confirmed in the SAPC APK inspection. Verify every required extension at runtime; do not assume all Android GPUs expose identical capabilities.
+
+Before integrating the complete renderer, build a diagnostic GLES3 surface and validate:
+
+- EGL context creation and destruction.
+- Surface resize, pause/resume and context loss.
+- Correct viewport and aspect ratio.
+- Depth/stencil configuration and framebuffer completeness.
+- Texture upload formats, row alignment, mipmaps and filtering.
+- Alpha blending, premultiplied-alpha assumptions and color-space conversion.
+- Vertex/index buffers, shader compilation and precision.
+- Frame pacing and swap behavior.
+- Device rotation, safe areas and high-density displays.
+
+A clear-color test surface is only a graphics-context test; it is not evidence that GTA models, textures or scenes render correctly.
+
+## Game-data discovery and startup
+
+The APK contains references to common PC game paths and archives, but the exact required manifest is not yet confirmed. Do not hardcode a guessed file list. Reconstruct the manifest using repeatable tests against the reference APK and legitimate user-supplied game-data sets.
+
+Investigate and implement:
+
+1. User selects the game-data tree through Android's Storage Access Framework.
+2. App persists the URI permission and verifies it is still valid after relaunch.
+3. Native VFS can read selected files through a tested Android bridge; do not pass a content URI to native code as if it were a filesystem path.
+4. Validate required files and display exact missing/unreadable paths.
+5. Parse and validate `display-android.cfg` only after confirming its actual format and defaults.
+6. Mount archives and initialize the engine in an evidence-based order.
+7. Distinguish folder access, data validation, engine initialization, frontend readiness and active gameplay as separate states.
+8. Persist diagnostic logs and provide a recoverable retry path.
+
+## Touch controls and input
+
+Public SAPC descriptions indicate touch input and physical input modes, but the exact layout and interaction behavior have not yet been measured from the APK/runtime. Do not invent matching button positions.
+
+Record from runtime observation:
+
+- Every button/stick and its context (on foot, vehicle, aiming, menu, pause).
+- Normalized position, hitbox, size, opacity and visibility rules.
+- Analog range, dead zone, response curve and multitouch behavior.
+- Camera gestures and simultaneous aiming/movement.
 - Gamepad/mouse takeover and return-to-touch behavior.
-- Settings persistence and whether layout/size/opacity can be customized.
-- Notches, aspect ratios, landscape resizing and Android navigation bars.
+- Layout customization, persistence, aspect ratios, notches and system navigation areas.
 
-Implementation target: a platform-neutral input state model, Android touch overlay, configurable layout, and mapping into the engine's input abstraction. Avoid hardcoding pixel coordinates; use normalized coordinates and density-aware dimensions.
+Implement a platform-neutral input state model and a separately configurable Android touch overlay.
 
-## Investigation track B — game-data discovery and startup
+## Evidence levels
 
-Reconstruct and document the actual flow:
+Keep findings tagged as one of:
+- **APK confirmed:** directly observed in the inspected APK (architecture, library names, graphics/audio identifiers, strings).
+- **Publicly documented:** stated in SAPC public documentation, not independently verified at runtime.
+- **Runtime pending:** needs screenshots, device interaction, logs or repeated launch tests.
+- **Assumption prohibited:** details such as exact load order or mandatory files inferred only from strings.
 
-1. Resolve the selected game directory and persist the user's selection.
-2. Check read permissions/access and directory readability.
-3. Validate required PC game files using a manifest derived from observed SAPC behavior, not guessed filenames.
-4. Report missing files with exact relative paths and a way to choose/recheck the folder.
-5. Load configuration (including `display-android.cfg` where applicable).
-6. Initialize platform services, renderer and audio in a measured order.
-7. Initialize game systems and archives, then enter frontend/menu or resume/load flow.
-8. Surface failures with actionable diagnostics and a persistent log.
+## Staged use of the reference
 
-Still to verify from SAPC: exact required-file manifest, folder picker behavior, permission model, validation rules, archive mount order, configuration defaults, loading-screen sequence, save discovery, error messages, and recovery after background/resume.
+1. Align the Android application/lifecycle and native-library boundary.
+2. Establish EGL/GLES3 surface creation and lifecycle tests.
+3. Reproduce external game-data selection and validation.
+4. Reconstruct native engine initialization, archive mounting and loading flow.
+5. Integrate the ported renderer and compare visual output scene by scene.
+6. Reproduce touch/gamepad input after measuring the actual reference behavior.
 
-## Implementation boundaries
-
-- Implement a clean Android launcher/host and engine startup state machine in this repository; do not copy proprietary assets.
-- Treat SAPC's binary as a behavioral reference, not as a source-code dependency.
-- Keep game-data paths configurable; do not assume every user has the same storage layout.
-- Never report a game as ready until required-file validation and engine initialization have actually succeeded.
-
-## Staged roadmap
-
-1. SAPC behavior research: controls and data-loading lifecycle.
-2. Add touch controls and the game-data selection/validation/startup flow.
-3. Establish repeatable performance baselines; optimize frame pacing, streaming, memory and loading.
-4. Add file-based mod support first: configuration/data overrides and supported asset formats with deterministic priority and logs.
-5. Add script compatibility only after defining supported runtime/opcode coverage.
-6. Add native Android `.so` plugins last, behind a versioned API with ABI, dependency and engine-version checks.
-
-## Compatibility cautions
-
-- PC `.asi`/Windows DLL plugins are not Android `.so` files and cannot be loaded directly.
-- Android AML plugins target a specific game binary/loader and are not automatically compatible with this port.
-- CLEO script support is opcode/runtime dependent; SAPC's limited support must not be represented as universal compatibility.
-- File-based asset mods can still depend on game-version-specific formats, archive precedence and memory limits.
+SAPC is a reference for observable behavior and technical constraints, not a shortcut around implementing the engine.
