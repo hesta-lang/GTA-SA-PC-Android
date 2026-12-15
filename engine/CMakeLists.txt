@@ -19,7 +19,8 @@ target_compile_features(gtasa_port PRIVATE cxx_std_17)
 target_compile_options(gtasa_port PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
 find_library(android_log_lib log REQUIRED)
-target_link_libraries(gtasa_port PRIVATE ${android_log_lib})
+find_library(glesv3_lib GLESv3 REQUIRED)
+target_link_libraries(gtasa_port PRIVATE ${android_log_lib} ${glesv3_lib})
 
 set_target_properties(gtasa_port PROPERTIES
     OUTPUT_NAME "gtasa_port"
