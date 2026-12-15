@@ -1,7 +1,14 @@
 #include <jni.h>
+#include <GLES3/gl3.h>
 
 #include "gtasa_port/platform_services.h"
 #include "gtasa_port/version.h"
+
+namespace {
+constexpr GLfloat kClearRed = 16.0f / 255.0f;
+constexpr GLfloat kClearGreen = 24.0f / 255.0f;
+constexpr GLfloat kClearBlue = 39.0f / 255.0f;
+}
 
 extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
     if (vm == nullptr) {
@@ -14,7 +21,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
 
     gtasa_port::platform::Log(
         gtasa_port::platform::LogLevel::Info,
-        "Native bootstrap loaded. This is not the GTA SA game engine yet."
+        "Native bootstrap loaded. GTA SA engine is not integrated."
     );
     gtasa_port::platform::Log(
         gtasa_port::platform::LogLevel::Info,
@@ -30,7 +37,31 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_hesta_gtasa_MainActivity_nativeBootstrapStatus(JNIEnv* env, jclass) {
     constexpr char kStatus[] =
-        "Native ARM64 library loaded (bootstrap 0.1.0). "
-        "The GTA San Andreas engine is not integrated yet.";
+        "ARM64 native bootstrap loaded; OpenGL ES 3 host enabled. "
+        "GTA SA engine is not integrated.";
     return env->NewStringUTF(kStatus);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_hesta_gtasa_MainActivity_nativeOnSurfaceCreated(JNIEnv*, jclass) {
+    glClearColor(kClearRed, kClearGreen, kClearBlue, 1.0f);
+    glDisable(GL_DITHER);
+    gtasa_port::platform::Log(
+        gtasa_port::platform::LogLevel::Info,
+        "OpenGL ES 3 surface created."
+    );
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_hesta_gtasa_MainActivity_nativeOnSurfaceChanged(
+    JNIEnv*, jclass, jint width, jint height) {
+    if (width <= 0 || height <= 0) {
+        return;
+    }
+    glViewport(0, 0, width, height);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_hesta_gtasa_MainActivity_nativeOnDrawFrame(JNIEnv*, jclass) {
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
