@@ -2,15 +2,18 @@
 
 ## Priority 1 — Produce a genuinely playable Android APK
 
-The first product milestone is an installable APK that starts the ported game, reads user-supplied PC game data, renders the game correctly and can enter gameplay. A successful `.so` build is not this milestone.
+The first product milestone is an installable APK that starts the ported game, reads user-supplied PC game data, renders the game correctly and can enter gameplay. A successful `.so` build or an Android launcher alone is not this milestone.
 
 ### 1. Android application foundation
 
-- [ ] Add a real Android application module, manifest, launcher activity and APK packaging.
-- [ ] Add lifecycle handling for pause, resume, focus changes, orientation and activity recreation.
-- [ ] Package the native ARM64 engine library and verify installation/launch on Android 10+.
-- [ ] Add persistent user-selected game-folder access using Android's supported storage APIs.
-- [ ] Add startup logs and readable error screens; missing/invalid game data must not cause silent crashes.
+- [x] Add an Android Gradle application module and launcher activity.
+- [x] Package the ARM64 native bootstrap library into the APK.
+- [x] Add persistent user-selected game-folder access through Android's Storage Access Framework.
+- [x] Add a visible status screen that distinguishes native bootstrap from a running game engine.
+- [x] Change CI to build and upload an installable ARM64 debug APK.
+- [ ] Confirm the GitHub Actions APK build succeeds and install the artifact on a real Android device.
+- [ ] Add lifecycle handling and verify pause/resume, focus changes and activity recreation.
+- [ ] Add clear runtime diagnostics and recoverable error screens.
 
 ### 2. Game data and loading pipeline
 
@@ -46,7 +49,7 @@ The first product milestone is an installable APK that starts the ported game, r
 - [ ] Validate save/load and mission progression without skipping content.
 - [ ] Test pause/resume, background/foreground, calls/interruptions and low-memory recovery.
 - [ ] Test audio, streaming, memory use, frame pacing and long sessions.
-- [ ] Run on the minimum supported Android API/device profile and a second reference device.
+- [ ] Test on the minimum supported Android API/device profile and a second reference device.
 - [ ] Fix crashes, black screens, missing assets, rendering corruption and repeatable gameplay blockers.
 
 ## Priority 2 — Performance optimization
@@ -83,10 +86,10 @@ Reference examples and requirements are documented in [Gameplay Mod Compatibilit
 
 - [x] Create repository structure and Android NDK/CMake native bootstrap.
 - [x] Set initial ARM64 ABI and Android API 29 target.
-- [x] Add GitHub Actions native-library build workflow.
+- [x] Add GitHub Actions workflow for APK packaging.
 - [x] Audit GTA Reversed build model, dependencies and standalone limitations.
 - [x] Record SAPC reference investigation plan.
-- [ ] Confirm the native-library CI workflow completes successfully.
+- [ ] Confirm the native and APK CI builds complete successfully.
 - [ ] Pin upstream source revisions and record licenses before importing any code.
 
 ## Release criteria
