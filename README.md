@@ -4,19 +4,46 @@ An experimental Android porting project for the PC edition of Grand Theft Auto: 
 
 ## Current status
 
-**Native bootstrap and research stage — not yet a playable APK.** The repository currently contains a small Android native library intended to validate the ARM64 NDK toolchain and CI pipeline. It does not yet contain the complete Android application, ported game engine or game assets.
+**Android application shell added; the game engine is not yet integrated.** The repository now contains an Android Gradle application module that packages the ARM64 native bootstrap into an installable debug APK. The launcher displays native bootstrap status and lets the user select a game-data directory through Android's Storage Access Framework, persisting the granted URI permission.
 
-The first priority is to produce an installable APK that can access user-supplied PC game data, initialize the engine, reach gameplay and render scenes correctly. Visual correctness and stability are release requirements, not optional polish. See the [playable APK roadmap](docs/roadmap.md).
+This is an application-host milestone only. It does **not** load GTA San Andreas, validate the complete PC game-data manifest, mount game archives, render the game or provide playable controls yet. The native library still reports that the game engine is not integrated. Do not treat the APK as a playable port.
 
-The SAPC 1.0.0 APK is a behavioral reference for Android-facing features such as touch controls, game-folder access and startup/loading flow. It is not the engine implementation or a source of game assets. See [SAPC reference investigation](docs/sapc-reference-investigation.md).
+## First product milestone
+
+Produce a genuinely playable APK that can:
+
+1. Install and launch on Android 10+.
+2. retain access to user-selected PC game data;
+3. validate a verified game-data manifest and report missing files;
+4. initialize the ported engine and mount its archives;
+5. reach the frontend, start a new game and load a save;
+6. render tested scenes without known visual corruption; and
+7. pass gameplay, lifecycle, audio and stability checks.
+
+Visual correctness is a release gate. Rendering tests must cover textures, models, materials, alpha blending, projection, depth, lighting, shadows, HUD, fonts, particles, weather, interiors, day/night scenes and cutscenes as each subsystem becomes available.
 
 ## Development targets
 
 - First target: Android **ARM64** (`arm64-v8a`).
 - Later target: Android **ARM32** (`armeabi-v7a`), after ARM64 is stable.
-- Initial Android API target: 29 (Android 10).
+- Minimum Android API: 29 (Android 10).
 - Native build: C++17, CMake, Android NDK.
-- CI currently targets a native shared-library artifact. APK packaging is a required upcoming milestone.
+- Android app: Gradle, Java 17, Android Gradle Plugin 8.7.3.
+- CI output: installable ARM64 debug APK.
+
+## Build the APK
+
+The GitHub Actions workflow builds the APK automatically on pushes and pull requests to `main`. Download the artifact named `gta-sa-pc-android-arm64-debug-apk` from the workflow run.
+
+To build locally, install JDK 17, Android SDK platform 35, NDK 27.2.12479018, CMake 3.22.1 and Gradle 8.9, then run:
+
+```sh
+gradle --no-daemon :app:assembleDebug
+```
+
+Output: `app/build/outputs/apk/debug/app-debug.apk`.
+
+The current APK is only the Android host/bootstrap. Selecting a folder stores access permission; it does not mean the game's files have been validated or loaded.
 
 ## Mod API direction
 
@@ -24,7 +51,7 @@ After a stable playable APK exists, the project will develop an independent, ext
 
 The initial API will focus on gameplay systems such as physics, vehicle simulation, camera, input and game events. Additional domains may be introduced later through separate, versioned interfaces. See [Gameplay Mod Compatibility Scope](docs/gameplay-mod-compatibility.md).
 
-## Architecture and compatibility limits
+## Compatibility limits
 
 - Windows ASI/DLL plugins are x86/x64 Windows binaries and depend on Windows APIs and the PC executable. They do not load directly as Android ARM libraries.
 - PC CLEO scripts require a compatible interpreter and command implementation; they are not automatically compatible.
@@ -34,30 +61,12 @@ The initial API will focus on gameplay systems such as physics, vehicle simulati
 
 ## Repository layout
 
+- `app/`: Android launcher and APK module.
 - `engine/`: native Android bootstrap and CMake target.
 - `mod-api/`: planned independent mod API contracts.
 - `compatibility/`: research notes for PC and AML compatibility boundaries.
 - `docs/`: architecture, SAPC reference investigation, mod API scope and roadmap.
-- `.github/workflows/`: ARM64 CI build.
-
-## Build current native bootstrap
-
-Install Android NDK and CMake, then run:
-
-```sh
-cmake -S engine -B build \
-  -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
-  -DANDROID_ABI=arm64-v8a \
-  -DANDROID_PLATFORM=android-29 \
-  -DANDROID_STL=c++_shared
-cmake --build build --config Release
-```
-
-This produces a native bootstrap library, **not an installable game APK**.
-
-## CI
-
-Pushes and pull requests targeting `main` run the ARM64 native build. The resulting library is uploaded as an artifact named `gta-sa-pc-android-arm64`. APK packaging and runtime validation are not implemented yet.
+- `.github/workflows/`: ARM64 APK CI build.
 
 ## Legal and provenance
 
