@@ -4,7 +4,9 @@ An experimental Android porting project for the PC edition of Grand Theft Auto: 
 
 ## Current status
 
-**Bootstrap stage only.** This repository currently builds a small Android native library to validate the ARM64 NDK toolchain and CI pipeline. It does not contain the GTA San Andreas engine, game assets, or a playable game.
+**Bootstrap and reference-research stage.** This repository currently builds a small Android native library to validate the ARM64 NDK toolchain and CI pipeline. It does not contain the GTA San Andreas engine, game assets, or a playable game.
+
+The SAPC 1.0.0 APK is the behavioral reference for the first Android-facing milestones: touch controls, game-folder discovery, required-file validation, and startup/loading flow. See [SAPC reference investigation](docs/sapc-reference-investigation.md) and the [staged roadmap](docs/roadmap.md).
 
 ## Architecture targets
 
@@ -16,11 +18,12 @@ An experimental Android porting project for the PC edition of Grand Theft Auto: 
 
 ## Important compatibility limits
 
-This project aims to provide separate compatibility layers for PC-style mods and Android/AML-style mods. That does **not** mean Windows binaries can run directly on Android:
+This project aims to provide staged support for file-based PC mods, scripts, and native Android plugins. These are distinct systems:
 
 - Windows ASI/DLL plugins are x86/x64 Windows binaries and depend on Windows APIs and the PC executable. They must be ported, recompiled for Android, or supported through a separately engineered compatibility runtime.
 - PC CLEO scripts require command coverage and runtime compatibility; they are not automatically compatible.
-- AML Android `.so` plugins target a specific Android game binary, ABI, and loader API. They will need validation and possibly adaptation to this port's engine and mod API.
+- Android AML plugins target a specific Android game binary, ABI, and loader API. They will need validation and possibly adaptation to this port's engine and mod API.
+- Android `.so` plugins for this project will use a separately versioned API; existing AML plugins will not automatically work.
 - Models, textures, animations, audio, and other assets need format and licensing checks before redistribution.
 
 ## Repository layout
@@ -29,7 +32,7 @@ This project aims to provide separate compatibility layers for PC-style mods and
 - `mod-api/`: planned shared mod API contracts and documentation.
 - `compatibility/pc/`: design notes for PC mod compatibility.
 - `compatibility/aml/`: design notes for Android/AML compatibility.
-- `docs/`: architecture and staged roadmap.
+- `docs/`: architecture, SAPC reference investigation, and staged roadmap.
 - `.github/workflows/`: ARM64 CI build.
 
 ## Build locally
@@ -54,7 +57,3 @@ Pushes and pull requests targeting `main` run the ARM64 native build. The result
 ## Legal and provenance
 
 This repository contains original bootstrap code and project documentation only. It does not include Rockstar Games source code, game data, or proprietary assets. A user must supply a legally obtained game copy and any required files. No claim of affiliation with or endorsement by Rockstar Games is made.
-
-## Roadmap
-
-See [docs/roadmap.md](docs/roadmap.md), [docs/architecture.md](docs/architecture.md), and [docs/gta-reversed-android-audit.md](docs/gta-reversed-android-audit.md).
