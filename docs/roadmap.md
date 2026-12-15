@@ -46,32 +46,38 @@ See [SAPC reference investigation](sapc-reference-investigation.md). SAPC's publ
 ## Phase 4 — Performance and stability
 
 - [ ] Establish frame-time, memory, CPU/GPU and loading-time baselines before optimization.
-- [ ] Add frame pacing and configurable graphics quality.
+- [ ] Add frame pacing and configurable performance settings.
 - [ ] Profile and optimize streaming, archive access and asset loading.
 - [ ] Reduce avoidable allocations and memory copies.
-- [ ] Add device-specific diagnostics without hardcoding behavior for one phone.
-- [ ] Verify that optimizations do not break saves, missions, audio or mod compatibility.
+- [ ] Add device diagnostics and thermal/performance testing.
+- [ ] Verify optimizations do not break missions, physics, saves or audio.
 
-## Phase 5 — File-based mod support
+## Phase 5 — Gameplay systems and native mod API
 
-- [ ] Define mod directory structure, metadata and deterministic load priority.
-- [ ] Add safe file overrides for supported configuration and data files.
-- [ ] Add supported asset replacement formats (for example DFF/TXD) after format validation.
-- [ ] Add conflict reporting, missing-dependency diagnostics and a mod log.
-- [ ] Add a compatibility manifest and test representative mods.
-- [ ] Investigate CLEO/script support separately and document opcode/runtime coverage.
+Initial targets are Jolt Physics-based gameplay systems, Lively Vehicle Physics-like vehicle behavior, and Ultimate First Person-like camera/input behavior. These are capability targets, not a promise to load original Windows binaries unchanged.
 
-## Phase 6 — Native plugin API (.so)
+- [ ] Define stable engine interfaces for physics, vehicle simulation, camera, input and game events.
+- [ ] Integrate Jolt as an engine subsystem and validate simulation timestep, collisions and performance.
+- [ ] Add vehicle state and physics extension points for suspension, traction, inertia, damage and wheel behavior.
+- [ ] Add camera/player-view extension points for first-person mode, aiming, recoil and vehicle/cutscene transitions.
+- [ ] Test mission, save/load, pause/resume and multiplayer-independent single-player behavior.
+- [ ] Document which capabilities are native ports, independent reimplementations or unsupported.
+- [ ] Define plugin metadata, lifecycle, ownership, threading and failure contracts.
+- [ ] Implement a versioned C ABI for Android `.so` plugins.
+- [ ] Validate ABI, architecture, engine build, API range and dependencies before loading.
+- [ ] Add example plugins and a verified compatibility matrix.
 
-- [ ] Define stable engine events, interfaces and lifecycle contracts.
-- [ ] Version the API and plugin metadata format.
-- [ ] Validate ABI, architecture, engine build, API version and declared dependencies before loading.
-- [ ] Implement ARM64 native plugin loading with safe failure isolation and diagnostics.
-- [ ] Define permission boundaries and avoid exposing unrestricted internal engine state.
-- [ ] Add plugin examples and a compatibility list.
-- [ ] Consider ARM32 only after ARM64 APIs and architecture stabilize.
+See [Gameplay Mod Compatibility Scope](gameplay-mod-compatibility.md).
 
-## Phase 7 — ARM32
+## Explicitly out of scope for the initial mod API
+
+- Graphics enhancement plugins, shaders, post-processing, lighting/timecycle overhauls.
+- General-purpose texture/model/map/animation/audio replacement Modloader.
+- Generic support for every Windows ASI/DLL or existing AML plugin.
+
+A separate graphics API may be designed later, but it must not be mixed into the gameplay API by default.
+
+## Phase 6 — ARM32
 
 - [ ] Add `armeabi-v7a` only after ARM64 architecture and APIs stabilize.
 - [ ] Audit pointer assumptions, assembly, ABI differences, and dependencies.
@@ -79,4 +85,4 @@ See [SAPC reference investigation](sapc-reference-investigation.md). SAPC's publ
 
 ## Release criteria
 
-A successful native-library build is not a playable port. Every release must identify the engine revision, supported game-data version, Android API, ABI, mod API version, and verified compatibility list. Do not claim support for a control mode, game-data layout, mod format, script opcode or plugin until it has been tested.
+A successful native-library build is not a playable port. Every release must identify the engine revision, supported game-data version, Android API, ABI, mod API version, and verified compatibility list. Do not claim support for a feature or plugin until it has been tested.
