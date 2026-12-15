@@ -4,9 +4,9 @@ An experimental Android porting project for the PC edition of Grand Theft Auto: 
 
 ## Current status
 
-**Android application shell added; the game engine is not yet integrated.** The repository now contains an Android Gradle application module that packages the ARM64 native bootstrap into an installable debug APK. The launcher displays native bootstrap status and lets the user select a game-data directory through Android's Storage Access Framework, persisting the granted URI permission.
+**Android application shell added; the game engine is not yet integrated.** The repository now contains an Android Gradle application module that packages the ARM64 native bootstrap into an installable debug APK. The launcher explicitly loads the native bootstrap library, displays its status, and lets the user select a game-data directory through Android's Storage Access Framework. The app requests an OpenGL ES 3 context through `GLSurfaceView` and forwards surface lifecycle/draw callbacks to native code.
 
-This is an application-host milestone only. It does **not** load GTA San Andreas, validate the complete PC game-data manifest, mount game archives, render the game or provide playable controls yet. The native library still reports that the game engine is not integrated. Do not treat the APK as a playable port.
+This is an application-host milestone only. The native surface currently clears the framebuffer as a GLES3 diagnostic test. It does **not** load GTA San Andreas, validate the complete PC game-data manifest, mount game archives, render GTA scenes or provide playable controls yet. The native library still reports that the game engine is not integrated. Do not treat the APK as a playable port.
 
 ## First product milestone
 
@@ -21,6 +21,10 @@ Produce a genuinely playable APK that can:
 7. pass gameplay, lifecycle, audio and stability checks.
 
 Visual correctness is a release gate. Rendering tests must cover textures, models, materials, alpha blending, projection, depth, lighting, shadows, HUD, fonts, particles, weather, interiors, day/night scenes and cutscenes as each subsystem becomes available.
+
+## SAPC reference
+
+The recorded SAPC APK findings and the evidence levels for each observation are documented in [SAPC reference investigation](docs/sapc-reference-investigation.md). The current GLES3 clear-color surface is only a context/lifecycle test; it is not a game renderer.
 
 ## Development targets
 
