@@ -20,27 +20,37 @@ Android application / launcher
             |
   Ported GTA SA engine
             |
-       Unified Mod API
-       /            \
- PC compatibility   Android/AML compatibility
-       \            /
-      Asset and filesystem services
+      Gameplay Mod API
+      /       |       \
+  Physics  Vehicles  Camera/Input
+            |
+   Android platform services
 ```
 
-### Engine port
+A separate graphics extension API is not part of the initial scope. See [Gameplay Mod Compatibility Scope](gameplay-mod-compatibility.md).
+
+## Engine port
 
 The engine must be independent of the original Windows process and executable. Platform services (windowing, input, audio, rendering, filesystem, threading, and timing) need Android implementations.
 
 The PC reconstruction project may be a source reference, but every module needs auditing. Code that expects Windows APIs, DirectInput, a loaded PC executable, or binary hooks cannot be assumed to compile or work on Android.
 
-### PC mod compatibility
+## Supported mod direction
 
-Windows ASI/DLL files cannot be loaded as native Android libraries. x86/x64 machine code is not ARM64 machine code. Plugins need source-level ports/rebuilds or a separately engineered compatibility runtime. CLEO scripts also require a compatible interpreter and command implementation.
+The initial compatibility target is gameplay/system mods such as Jolt Physics-based systems, Lively Vehicle Physics-like vehicle simulation, and Ultimate First Person-like camera/input behavior. The goal is to port or independently reimplement their capabilities through stable engine interfaces, not to load their original Windows binaries unchanged.
 
-### AML compatibility
+The initial API domains are physics, vehicle simulation, camera/player view, input, game events and configuration. Keep renderer internals and graphics enhancement hooks outside this API unless a later graphics API is explicitly designed.
 
-AML plugins are tied to Android ABI, loader API, and often the original game's binary layout and addresses. Plugins built for Rockstar's Android executable will not automatically work against a ported PC engine. The long-term goal is a documented adapter API for selected rebuilt plugins.
+## Native plugin boundary
 
-### Assets
+Android native plugins will use a versioned C ABI. Validate architecture/ABI, engine build, API range, plugin metadata and dependencies before loading. Define plugin lifecycle, callback ownership, memory/threading rules and safe failure behavior. Avoid exposing unstable C++ classes or raw engine layouts across the ABI.
 
-Asset readers should sit behind virtual filesystem interfaces. Do not redistribute proprietary game archives or assets. Testing should use user-provided files from a legally obtained copy.
+## Windows and AML compatibility limits
+
+Windows ASI/DLL files cannot be loaded as native Android libraries. x86/x64 machine code is not ARM64 machine code. They require source-level ports, independent reimplementations or a separately engineered compatibility runtime.
+
+Existing Android AML plugins are tied to a particular ABI, loader API and often the original game's binary layout and addresses. They will not automatically work against this ported PC engine.
+
+## Assets
+
+Asset readers should sit behind virtual filesystem interfaces where needed for the engine itself. This does not imply a general-purpose graphics Modloader. Do not redistribute proprietary game archives or assets. Testing should use user-provided files from a legally obtained copy.
