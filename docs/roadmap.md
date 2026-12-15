@@ -2,13 +2,17 @@
 
 ## Priority 1 — Produce a genuinely playable Android APK
 
-The first product milestone is an installable APK that starts the ported game, reads user-supplied PC game data, renders the game correctly and can enter gameplay. A successful `.so` build or an Android launcher alone is not this milestone.
+The first product milestone is an installable APK that starts the ported game, reads user-supplied PC game data, renders the game correctly and can enter gameplay. A successful `.so` build, Android launcher or GLES3 clear-color test alone is not this milestone.
 
 ### 1. Android application foundation
 
 - [x] Add an Android Gradle application module and launcher activity.
 - [x] Package the ARM64 native bootstrap library into the APK.
 - [x] Add persistent user-selected game-folder access through Android's Storage Access Framework.
+- [x] Explicitly load the native library from the Android Activity.
+- [x] Add a GLSurfaceView requesting an OpenGL ES 3 context.
+- [x] Forward surface-created, resized and draw callbacks to native code.
+- [ ] Verify GLES3 context creation and lifecycle on a physical ARM64 Android device.
 - [x] Add a visible status screen that distinguishes native bootstrap from a running game engine.
 - [x] Change CI to build and upload an installable ARM64 debug APK.
 - [ ] Confirm the GitHub Actions APK build succeeds and install the artifact on a real Android device.
@@ -26,7 +30,8 @@ The first product milestone is an installable APK that starts the ported game, r
 
 ### 3. Correct rendering and visual validation
 
-- [ ] Establish the rendering backend and required OpenGL ES/Vulkan capabilities based on the chosen engine path.
+- [x] Establish an initial OpenGL ES 3 host surface, following the SAPC APK inspection.
+- [ ] Implement the actual game renderer and verify required GPU extensions/capabilities at runtime.
 - [ ] Validate resolution, aspect ratio, viewport, projection, depth, culling and frame presentation.
 - [ ] Validate textures, texture formats, mipmaps, filtering, alpha blending, transparency and color conversion.
 - [ ] Validate models, materials, skinning, animation, lighting, shadows and particle effects as engine features require.
