@@ -1,88 +1,94 @@
 # Roadmap
 
-## Phase 0 — Android build foundation
+## Priority 1 — Produce a genuinely playable Android APK
 
-- [x] Create repository structure.
-- [x] Add Android NDK/CMake shared-library bootstrap.
-- [x] Restrict the first build to `arm64-v8a`.
-- [x] Set Android API 29 baseline.
-- [x] Add GitHub Actions artifact workflow.
-- [ ] Confirm the workflow completes successfully on GitHub Actions.
+The first product milestone is an installable APK that starts the ported game, reads user-supplied PC game data, renders the game correctly and can enter gameplay. A successful `.so` build is not this milestone.
 
-## Phase 1 — SAPC reference research: controls and startup
+### 1. Android application foundation
 
-- [x] Record SAPC's public BYOG distribution model and documented capabilities.
-- [x] Record APK-level library, graphics and resource-path observations.
-- [ ] Inspect the APK's touch-control layout and input mapping.
-- [ ] Document on-foot, vehicle, aiming, menu and pause control states.
-- [ ] Determine multitouch, analog-stick, camera gesture and physical-input switching behavior.
-- [ ] Reconstruct game-folder selection, permission handling and required-file validation.
-- [ ] Determine configuration, archive mounting, engine initialization and loading-screen order.
-- [ ] Document save discovery, startup errors and background/resume behavior.
+- [ ] Add a real Android application module, manifest, launcher activity and APK packaging.
+- [ ] Add lifecycle handling for pause, resume, focus changes, orientation and activity recreation.
+- [ ] Package the native ARM64 engine library and verify installation/launch on Android 10+.
+- [ ] Add persistent user-selected game-folder access using Android's supported storage APIs.
+- [ ] Add startup logs and readable error screens; missing/invalid game data must not cause silent crashes.
 
-See [SAPC reference investigation](sapc-reference-investigation.md). SAPC's public repository contains the APK rather than the Android application source, so implementation details must be verified from the APK and runtime behavior. Do not infer exact behavior from strings alone.
+### 2. Game data and loading pipeline
 
-## Phase 2 — Android host and playable startup flow
+- [ ] Obtain and document the exact required PC game-data version and file manifest.
+- [ ] Validate required files and report missing, unreadable or incompatible files before engine startup.
+- [ ] Implement the virtual filesystem and archive readers required by the engine.
+- [ ] Reconstruct the actual initialization and loading sequence from source analysis and runtime evidence.
+- [ ] Initialize engine subsystems in a controlled order with recoverable error handling.
+- [ ] Reach the frontend/main menu, start a new game and load a save.
 
-- [ ] Implement a minimal Android launcher/host and persistent game-folder selection.
-- [ ] Implement required-file validation from a verified manifest.
-- [ ] Implement clear missing-file and permission diagnostics.
-- [ ] Implement configurable, density-independent touch controls.
-- [ ] Map touch and physical input into the engine input abstraction.
-- [ ] Implement a staged startup state machine with logging and recoverable failures.
-- [ ] Initialize the engine using user-supplied game data; never commit proprietary assets.
-- [ ] Reach the frontend/menu, then validate starting and loading a save.
+### 3. Correct rendering and visual validation
 
-## Phase 3 — Engine source audit and port
+- [ ] Establish the rendering backend and required OpenGL ES/Vulkan capabilities based on the chosen engine path.
+- [ ] Validate resolution, aspect ratio, viewport, projection, depth, culling and frame presentation.
+- [ ] Validate textures, texture formats, mipmaps, filtering, alpha blending, transparency and color conversion.
+- [ ] Validate models, materials, skinning, animation, lighting, shadows and particle effects as engine features require.
+- [ ] Check UI/HUD scaling, fonts, subtitles, safe areas, touch overlays and screen rotation.
+- [ ] Compare reference scenes against the PC game and investigate each visible discrepancy.
+- [ ] Test multiple scenes: menus, outdoor daylight, night, interiors, weather, vehicles, cutscenes and gameplay.
+- [ ] Fix visual defects before calling the APK visually stable; maintain a reproducible visual regression checklist.
 
-- [x] Audit upstream GTA Reversed build model, CMake, dependencies, and standalone limitations.
-- [x] Record Windows-only link dependencies and PC executable-hook constraints.
-- [ ] Pin an upstream commit SHA and record its license before importing source.
-- [ ] Inventory individual source files as portable, adapter-required, Windows-only, or unknown.
-- [ ] Separate reusable game logic from PC process integration.
-- [ ] Port modules incrementally with compile and runtime tests.
-- [ ] Load user-supplied game data through a virtual filesystem.
+### 4. Input and controls
 
-## Phase 4 — Performance and stability
+- [ ] Research SAPC touch layout and input mapping from the APK and runtime behavior.
+- [ ] Implement configurable density-independent touch controls and multitouch.
+- [ ] Validate on-foot, vehicle, aiming, menu and pause control states.
+- [ ] Support physical controllers where the engine input path is ready.
+- [ ] Verify camera gestures, safe-area placement and input-mode switching.
 
-- [ ] Establish frame-time, memory, CPU/GPU and loading-time baselines before optimization.
-- [ ] Add frame pacing and configurable performance settings.
-- [ ] Profile and optimize streaming, archive access and asset loading.
+### 5. Playability and stability gate
+
+- [ ] Complete a new-game flow through the opening sequence.
+- [ ] Validate save/load and mission progression without skipping content.
+- [ ] Test pause/resume, background/foreground, calls/interruptions and low-memory recovery.
+- [ ] Test audio, streaming, memory use, frame pacing and long sessions.
+- [ ] Run on the minimum supported Android API/device profile and a second reference device.
+- [ ] Fix crashes, black screens, missing assets, rendering corruption and repeatable gameplay blockers.
+
+## Priority 2 — Performance optimization
+
+Optimization starts after the game can run and a baseline can be measured.
+
+- [ ] Record frame-time, memory, CPU/GPU, thermal and loading-time baselines.
+- [ ] Profile and optimize streaming, archive access, rendering and asset loading.
 - [ ] Reduce avoidable allocations and memory copies.
-- [ ] Add device diagnostics and thermal/performance testing.
-- [ ] Verify optimizations do not break missions, physics, saves or audio.
+- [ ] Add frame pacing and configurable performance settings.
+- [ ] Verify optimizations do not introduce visual defects or break saves, missions, audio or stability.
 
-## Phase 5 — Gameplay systems and native mod API
+## Priority 3 — Independent Mod API
 
-Initial targets are Jolt Physics-based gameplay systems, Lively Vehicle Physics-like vehicle behavior, and Ultimate First Person-like camera/input behavior. These are capability targets, not a promise to load original Windows binaries unchanged.
+The project will study representative mods to identify required engine capabilities. It will not bundle, convert, recompile or directly load those mods. The goal is an independent, extensible API for separately developed plugins.
 
-- [ ] Define stable engine interfaces for physics, vehicle simulation, camera, input and game events.
-- [ ] Integrate Jolt as an engine subsystem and validate simulation timestep, collisions and performance.
-- [ ] Add vehicle state and physics extension points for suspension, traction, inertia, damage and wheel behavior.
-- [ ] Add camera/player-view extension points for first-person mode, aiming, recoil and vehicle/cutscene transitions.
-- [ ] Test mission, save/load, pause/resume and multiplayer-independent single-player behavior.
-- [ ] Document which capabilities are native ports, independent reimplementations or unsupported.
-- [ ] Define plugin metadata, lifecycle, ownership, threading and failure contracts.
-- [ ] Implement a versioned C ABI for Android `.so` plugins.
-- [ ] Validate ABI, architecture, engine build, API range and dependencies before loading.
-- [ ] Add example plugins and a verified compatibility matrix.
+Reference examples and requirements are documented in [Gameplay Mod Compatibility Scope](gameplay-mod-compatibility.md).
 
-See [Gameplay Mod Compatibility Scope](gameplay-mod-compatibility.md).
+- [ ] Inventory engine systems and identify missing capabilities required by reference mods.
+- [ ] Design and test stable interfaces for physics, vehicle simulation, camera, input and game events.
+- [ ] Create independent test plugins for each API domain.
+- [ ] Define plugin metadata, lifecycle, ownership, threading, versioning and failure contracts.
+- [ ] Implement a versioned C ABI and ARM64 `.so` loading after the engine interfaces stabilize.
+- [ ] Add compatibility tests and a verified plugin matrix.
+- [ ] Consider separate future APIs for graphics or other categories without coupling them to gameplay APIs.
 
-## Explicitly out of scope for the initial mod API
+## Priority 4 — ARM32
 
-- Graphics enhancement plugins, shaders, post-processing, lighting/timecycle overhauls.
-- General-purpose texture/model/map/animation/audio replacement Modloader.
-- Generic support for every Windows ASI/DLL or existing AML plugin.
+- [ ] Add `armeabi-v7a` after ARM64 application, engine and plugin interfaces stabilize.
+- [ ] Audit pointer assumptions, assembly, ABI differences and dependencies.
+- [ ] Add a separate ARM32 APK/CI build and test matrix.
 
-A separate graphics API may be designed later, but it must not be mixed into the gameplay API by default.
+## Existing research and build foundation
 
-## Phase 6 — ARM32
-
-- [ ] Add `armeabi-v7a` only after ARM64 architecture and APIs stabilize.
-- [ ] Audit pointer assumptions, assembly, ABI differences, and dependencies.
-- [ ] Add a separate ARM32 CI build and artifact.
+- [x] Create repository structure and Android NDK/CMake native bootstrap.
+- [x] Set initial ARM64 ABI and Android API 29 target.
+- [x] Add GitHub Actions native-library build workflow.
+- [x] Audit GTA Reversed build model, dependencies and standalone limitations.
+- [x] Record SAPC reference investigation plan.
+- [ ] Confirm the native-library CI workflow completes successfully.
+- [ ] Pin upstream source revisions and record licenses before importing any code.
 
 ## Release criteria
 
-A successful native-library build is not a playable port. Every release must identify the engine revision, supported game-data version, Android API, ABI, mod API version, and verified compatibility list. Do not claim support for a feature or plugin until it has been tested.
+Do not call a build a playable APK until it installs, launches, validates user-supplied game data, reaches gameplay, renders the tested scenes correctly and passes the stability gate. Publish a test matrix with Android version, device, ABI, game-data version, rendering status, known defects and reproducible steps.
