@@ -1,40 +1,51 @@
-# Gameplay Mod Compatibility Scope
+# Independent Mod API — Compatibility Scope
 
 ## Product decision
 
-This port does not aim to support every GTA San Andreas PC mod or Android AML plugin. The target is gameplay/system modifications that change simulation or player interaction, rather than visual replacement packs.
+The project will create its own independent, extensible Mod API. We will study representative mods to identify the engine features, events, data access and lifecycle hooks they require. Those requirements will become documented API capabilities and stable interfaces.
 
-Initial reference targets:
+We will **not** add, bundle, convert, recompile or directly load the referenced mods. Their names are research examples that help define requirements. The API is intended for independently developed plugins that target this port and for future compatibility layers built against its documented contracts.
 
-- Jolt Physics-based gameplay systems: physics simulation, collision/rigid-body integration, reactive ragdolls and related gameplay behavior.
-- Izzy's Lively Vehicle Physics: vehicle mass/inertia, suspension, traction, wheel behavior, impacts, damage and vehicle interaction.
-- Ultimate First Person: camera modes, first-person aiming, weapon handling, recoil, camera behavior during vehicles and cutscenes, and input transitions.
+The initial research references are:
 
-These are capability targets, not a promise that the original binaries can be loaded unchanged.
+- **Jolt Physics-based mods:** requirements around physics worlds, rigid bodies, collision shapes, constraints, contacts, ray casts, simulation timing and entity synchronization.
+- **Lively Vehicle Physics:** requirements around vehicle state, mass/inertia, suspension, wheel contact, traction, drivetrain, damage and physics update stages.
+- **Ultimate First Person:** requirements around camera modes, transforms, field of view, aiming, weapon/player state, recoil, visibility, input and transitions into vehicles/cutscenes.
 
-## Explicitly out of scope for the initial mod API
+These examples do not define the limits of the API. New gameplay and other mod categories can be added incrementally when their requirements are understood.
 
-- Graphics enhancement plugins, shaders, post-processing, lighting/timecycle overhauls.
-- Texture, model, map, animation or audio replacement packs as a general-purpose Modloader clone.
-- Generic support for every PC ASI/DLL.
-- Generic support for existing Android AML plugins.
+## Initial exclusions and future expansion
 
-A later, separate graphics API may be designed if there is a concrete need. Do not mix renderer hooks or graphics asset pipelines into the gameplay API by default.
+- No general-purpose graphics mod API in the initial release. Graphics extensions, shaders, post-processing and lighting systems can be designed as a separate API later.
+- No promise to load existing Windows ASI/DLL files or Android AML plugins.
+- No bundled copies, converted binaries, source code or assets from the reference mods.
 
-## Compatibility strategy
+The API should be modular so that future domains—such as audio, animation, UI or asset extensions—can be added without destabilizing existing plugins. Each new domain needs its own requirements analysis, versioned interfaces and compatibility tests.
 
-Prefer source-level ports or clean-room adapters around documented engine interfaces. Do not assume an ASI can be loaded on Android: Windows x86/x64 code, Win32 APIs, Plugin-SDK hooks and executable addresses do not map directly to Android ARM64.
+## Research method
 
-The original mod's author permissions and license must be checked before porting or redistributing its code/assets. Where conversion is prohibited, use the mod only as a behavioral reference and implement independent functionality without copying protected implementation or assets.
+For each reference mod, document:
 
-## Proposed gameplay API domains
+1. What game systems it reads and modifies.
+2. Which engine functions and data structures it depends on.
+3. Which callbacks/events and update phases it needs.
+4. What it assumes about threading, timing, memory ownership and entity lifetime.
+5. Which platform-specific services or executable hooks it relies on.
+6. What must be exposed by our engine API, and what should remain private.
+7. How to validate equivalent behavior using an independently written test plugin.
 
-1. **Physics:** world step, rigid bodies, collision shapes, constraints, contact callbacks, ray casts, query filters, deterministic ownership/lifetime.
+Keep a traceable requirements matrix: reference behavior → required engine capability → proposed API interface → test case. Do not copy proprietary code or assets. Analyze publicly documented behavior and independently design the interfaces.
+
+## Proposed API domains
+
+1. **Physics:** world step, rigid bodies, collision shapes, constraints, contact callbacks, ray casts, query filters and deterministic ownership/lifetime.
 2. **Vehicle simulation:** vehicle state, mass/inertia, suspension, wheel contact, drivetrain/traction, damage and safe pre/post physics callbacks.
 3. **Camera/player view:** camera mode lifecycle, transforms, FOV, aim state, recoil/shake channels, first-person visibility and vehicle/cutscene transitions.
 4. **Input:** action mapping, touch/gamepad/mouse abstraction, context-aware bindings and input capture priority.
-5. **Game events:** entity creation/destruction, vehicle enter/exit, weapon fire, collision, mission/cutscene state, save/load boundaries.
-6. **Configuration:** versioned per-mod settings and safe reload rules.
+5. **Game events:** entity creation/destruction, vehicle enter/exit, weapon fire, collision, mission/cutscene state and save/load boundaries.
+6. **Configuration:** versioned per-plugin settings and safe reload rules.
+
+These are proposed domains, not APIs already implemented. Their exact contracts must follow engine-source research and working tests.
 
 ## Plugin contract requirements
 
@@ -43,19 +54,21 @@ The original mod's author permissions and license must be checked before porting
 - Load only matching ARM64 binaries initially; reject wrong ABI/API/dependencies before calling plugin code.
 - Defined initialization, shutdown, pause/resume and save/load lifecycle.
 - Ownership rules for callbacks, handles, memory and threads.
-- Error isolation: invalid plugin must fail without preventing the base game from starting.
+- Error isolation: an invalid plugin must fail without preventing the base game from starting.
 - Diagnostics identifying the plugin and failed contract.
 - No unrestricted patching of executable memory as the supported extension model.
 
 ## Performance and stability requirements
 
-Physics plugins must use a controlled simulation timestep and bounded work per frame. Define threading and synchronization rules before exposing physics callbacks. Camera/input callbacks must not block the render/game thread. Benchmark frame time, memory and stability with each feature independently enabled.
+Physics interfaces must use a controlled simulation timestep and bounded work per frame. Define threading and synchronization rules before exposing physics callbacks. Camera/input callbacks must not block the render/game thread. Benchmark frame time, memory and stability with each feature independently enabled.
 
 ## Validation sequence
 
-1. Build and test the engine's own physics interfaces.
-2. Integrate Jolt as an engine subsystem, with a minimal test scene and collision tests.
-3. Expose stable vehicle simulation interfaces and prototype Lively Vehicle Physics-like behavior.
-4. Expose camera/input lifecycle and prototype Ultimate First Person-like behavior.
+1. Inventory engine systems and identify missing capabilities required by the reference mods.
+2. Design and test the independent physics API using a small in-house test plugin.
+3. Design vehicle simulation interfaces and validate them with an independently written vehicle behavior test.
+4. Design camera/input lifecycle interfaces and validate them with an independently written first-person camera test.
 5. Test mission/cutscene safety, save/load, pause/resume and low-memory conditions.
-6. Publish a compatibility matrix distinguishing native port, partial reimplementation and unsupported original binary.
+6. Publish API documentation, sample plugins, version policy and a verified compatibility matrix.
+
+A reference mod is considered a research input only. Compatibility is achieved when a separately developed plugin can use the documented API and pass the project's tests—not by silently loading or converting the original mod.
